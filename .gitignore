@@ -1,0 +1,35 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+logs/
+tmp/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+*.log
+*.sqlite
+*.db
+
+# Large learning content and generated media stay outside source-control.
+assets/
+English File Upper-Intermediate/
+pipeline/output/
+*.pdf
+*.mp3
+*.wav
+*.mp4
+*.mkv
+*.avi
+*.zip
+*.7z
+*.rar

@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English File — интерактивный учебник</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, Segoe UI, sans-serif; background:#0f1115; color:#e7e9ee; }
+  header { padding:10px 16px; background:#171a21; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:15px; margin:0; font-weight:600; color:#9fd3ff; }
+  select, button { background:#222732; color:#e7e9ee; border:1px solid #333a48; border-radius:8px; padding:7px 10px; font-size:13px; cursor:pointer; }
+  button:hover { background:#2c3340; }
+  .grammar { color:#8a93a6; font-size:12px; }
+  main { display:grid; grid-template-columns: 1.4fr 1fr; gap:12px; padding:12px; height: calc(100vh - 52px); }
+  .panel { background:#171a21; border:1px solid #232838; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .pagebar { padding:8px 12px; display:flex; gap:8px; align-items:center; border-bottom:1px solid #232838; }
+  .pageimg { flex:1; overflow:auto; text-align:center; background:#0b0d11; }
+  .pageimg img { max-width:100%; }
+  .tabs { display:flex; border-bottom:1px solid #232838; }
+  .tabs div { padding:9px 14px; cursor:pointer; font-size:13px; color:#8a93a6; }
+  .tabs div.active { color:#9fd3ff; border-bottom:2px solid #9fd3ff; }
+  .tabbody { flex:1; overflow:auto; padding:12px; }
+  .audio-cue { display:flex; align-items:center; gap:10px; padding:8px; border:1px solid #232838; border-radius:8px; margin-bottom:8px; }
+  .audio-cue .t { font-weight:600; color:#9fd3ff; min-width:54px; }
+  .audio-cue audio { flex:1; height:32px; }
+  .chat { display:flex; flex-direction:column; height:100%; }
+  .msgs { flex:1; overflow:auto; display:flex; flex-direction:column; gap:10px; }
+  .msg { padding:9px 12px; border-radius:10px; font-size:14px; line-height:1.45; white-space:pre-wrap; }
+  .msg.user { background:#243043; align-self:flex-end; max-width:85%; }
+  .msg.bot { background:#1c2230; max-width:95%; }
+  .msg .src { color:#6f7a90; font-size:11px; margin-top:6px; }
+  .composer { display:flex; gap:8px; margin-top:10px; }
+  .composer input { flex:1; background:#222732; border:1px solid #333a48; border-radius:8px; padding:9px; color:#e7e9ee; }
+  .ex { border:1px solid #232838; border-radius:10px; padding:11px; margin-bottom:10px; }
+  .ex .p { font-size:14px; margin-bottom:8px; }
+  .ex .type { color:#6f7a90; font-size:11px; text-transform:uppercase; }
+  .ex .opts { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+  .ex .opts button { font-size:12px; padding:5px 9px; }
+  .ex .row { display:flex; gap:8px; }
+  .ex input { flex:1; background:#222732; border:1px solid #333a48; border-radius:8px; padding:7px; color:#e7e9ee; }
+  .ex .fb { margin-top:7px; font-size:13px; }
+  .ex .fb.ok { color:#7fe0a0; } .ex .fb.no { color:#ff9a8a; }
+  .ex .hint { color:#8a93a6; font-size:12px; margin-top:5px; }
+  .ex .task { font-size:12px; color:#9fd3ff; margin-bottom:6px; }
+  .ex .reveal { background:none; border:none; color:#8a93a6; font-size:12px; cursor:pointer; padding:4px 0; text-decoration:underline; }
+  .coach-greet { font-size:15px; color:#9fd3ff; margin-bottom:4px; }
+  .coach-goal { background:#1c2230; border-left:3px solid #9fd3ff; padding:9px 11px; border-radius:6px; font-size:13px; margin-bottom:14px; }
+  .step { display:flex; gap:11px; padding:11px; border:1px solid #232838; border-radius:10px; margin-bottom:10px; }
+  .step .ic { font-size:20px; }
+  .step .body { flex:1; }
+  .step .st { font-weight:600; font-size:13px; margin-bottom:3px; }
+  .step .sy { font-size:13px; color:#c7cdda; line-height:1.45; }
+  .step .go { margin-top:8px; font-size:12px; }
+  .wbbar { display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap; }
+  .wbimg { text-align:center; background:#0b0d11; border-radius:8px; padding:6px; }
+  .wbimg img { max-width:100%; }
+  .bar { background:#222732; border-radius:6px; height:9px; overflow:hidden; }
+  .bar > i { display:block; height:100%; background:linear-gradient(90deg,#4f8cff,#7fe0a0); }
+  .prow { margin-bottom:10px; }
+  .prow .lab { display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px; }
+  .err { border-left:3px solid #ff9a8a; padding:6px 9px; margin-bottom:7px; font-size:12px; background:#1c2230; border-radius:6px; }
+  .err b { color:#ff9a8a; }
+  .card { border:1px solid #2b3346; border-radius:14px; padding:26px 18px; text-align:center; background:#1a2030; margin-bottom:14px; min-height:130px; display:flex; flex-direction:column; justify-content:center; cursor:pointer; }
+  .card .w { font-size:24px; font-weight:600; }
+  .card .tr { font-size:17px; color:#7fe0a0; margin-top:10px; }
+  .card .ex { font-size:13px; color:#aeb6c6; margin-top:8px; font-style:italic; border:none; padding:0; }
+  .card .theme { font-size:11px; color:#6f7a90; margin-bottom:8px; text-transform:uppercase; }
+  .vbtns { display:flex; gap:10px; }
+  .vbtns button { flex:1; padding:10px; }
+  .vcount { font-size:12px; color:#8a93a6; text-align:center; margin-bottom:10px; }
+  .say { font-size:18px; line-height:1.6; background:#1a2030; border-radius:10px; padding:14px; margin-bottom:10px; }
+  .say .ok { color:#7fe0a0; } .say .bad { color:#ff9a8a; text-decoration:underline; }
+  .rec { width:100%; padding:12px; font-size:14px; }
+  .rec.on { background:#5a2433; border-color:#ff9a8a; }
+  .acc { font-size:15px; margin:10px 0; }
+  .nextbtn { background:none;border:none;color:#9fd3ff;cursor:pointer;text-decoration:underline;font-size:13px }
+  .level { font-size:20px; font-weight:700; color:#9fd3ff; }
+  .rm { display:flex; align-items:center; gap:10px; padding:9px 10px; border:1px solid #232838; border-radius:9px; margin-bottom:7px; }
+  .rm .ic { font-size:16px; } .rm .mid { flex:1; }
+  .rm .ti { font-size:13px; font-weight:600; } .rm .wy { font-size:11px; color:#8a93a6; }
+  .rm.done { opacity:.6; } .rm.weak { border-color:#5a3340; }
+  .pq { border:1px solid #232838; border-radius:9px; padding:11px; margin-bottom:9px; }
+  .pq .opts button.sel { background:#34507a; border-color:#9fd3ff; }
+
+  /* ---- Мобильная версия ---- */
+  @media (max-width: 720px) {
+    header { padding:8px 10px; gap:8px; }
+    header h1 { font-size:13px; width:100%; }
+    select { max-width: 70vw; }
+    main { grid-template-columns: 1fr; height:auto; min-height: calc(100vh - 52px);
+           padding:8px; gap:8px; }
+    .panel { overflow: visible; }
+    .pageimg { flex:none; height: 44vh; }
+    .tabs { overflow-x:auto; flex-wrap:nowrap; -webkit-overflow-scrolling:touch;
+            scrollbar-width:none; }
+    .tabs::-webkit-scrollbar { display:none; }
+    .tabs div { flex:0 0 auto; padding:10px 12px; font-size:13px; }
+    .tabbody { flex:none; overflow: visible; padding:12px 10px; }
+    .chat { height:auto; }
+    .msgs { max-height: 50vh; }
+    .card .w { font-size:22px; }
+    button, select { padding:9px 12px; }  /* удобнее для пальца */
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>📘 English File · Upper-Intermediate</h1>
+  <select id="lesson"></select>
+  <span class="grammar" id="grammar"></span>
+</header>
+<main>
+  <section class="panel">
+    <div class="pagebar">
+      <button onclick="page(-1)">◀</button>
+      <span id="pagelabel">—</span>
+      <button onclick="page(1)">▶</button>
+    </div>
+    <div class="pageimg"><img id="pageimg" alt="страница книги"></div>
+  </section>
+
+  <section class="panel">
+    <div class="tabs">
+      <div data-tab="plan" onclick="tab('plan');loadPlanOnce()">🧭 План</div>
+      <div class="active" data-tab="coach" onclick="tab('coach')">🎓 Урок</div>
+      <div data-tab="listen" onclick="tab('listen')">🎧 Слушать</div>
+      <div data-tab="tutor" onclick="tab('tutor')">🧑‍🏫 Tutor</div>
+      <div data-tab="exercise" onclick="tab('exercise')">✏️ Упражнения</div>
+      <div data-tab="speak" onclick="tab('speak');loadSpeak()">🎤 Речь</div>
+      <div data-tab="workbook" onclick="tab('workbook')">📓 Workbook</div>
+      <div data-tab="vocab" onclick="tab('vocab');loadVocab()">🗂 Слова</div>
+      <div data-tab="progress" onclick="tab('progress');loadProgress()">📊 Прогресс</div>
+    </div>
+    <div class="tabbody" id="plan" style="display:none"></div>
+    <div class="tabbody" id="coach"></div>
+    <div class="tabbody" id="speak" style="display:none"></div>
+    <div class="tabbody" id="vocab" style="display:none"></div>
+    <div class="tabbody" id="workbook" style="display:none"></div>
+    <div class="tabbody" id="progress" style="display:none"></div>
+    <div class="tabbody" id="listen" style="display:none"></div>
+    <div class="tabbody" id="exercise" style="display:none">
+      <button onclick="genExercises(true)" id="genbtn">🎲 Сгенерировать упражнения по уроку</button>
+      <div id="exlist" style="margin-top:12px"></div>
+    </div>
+    <div class="tabbody" id="tutor" style="display:none">
+      <div class="chat">
+        <div class="msgs" id="msgs"></div>
+        <div class="composer">
+          <input id="q" placeholder="Спросите про грамматику урока…" onkeydown="if(event.key==='Enter')ask()">
+          <button onclick="ask()">→</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+let M = [], cur = 0, pg = 0;
+// Same-origin when served by our server (localhost OR public tunnel); absolute only for file://
+const API = location.protocol.startsWith('http') ? '' : 'http://localhost:8000';
+const baseName = p => p.split('/').pop();
+
+let COMPLETED = [];
+async function load() {
+  try {
+    M = await (await fetch(API + '/manifest')).json();
+  } catch (e) {
+    document.getElementById('grammar').textContent =
+      '⚠ Сервер не запущен. Запустите start.bat (или python server.py).';
+    return;
+  }
+  await refreshCompleted();
+  const sel = document.getElementById('lesson');
+  sel.onchange = () => { cur = +sel.value; pg = 0; render(); };
+  buildOptions();
+  render();
+}
+async function refreshCompleted() {
+  try { COMPLETED = (await (await fetch(API + '/api/progress')).json()).completed || []; }
+  catch(e){ COMPLETED = []; }
+}
+function isUnlocked(i) { return i === 0 || COMPLETED.includes(M[i-1].id); }
+function buildOptions() {
+  const sel = document.getElementById('lesson');
+  const keep = cur;
+  sel.innerHTML = '';
+  M.forEach((l, i) => {
+    const done = COMPLETED.includes(l.id);
+    const mark = done ? '✅ ' : (isUnlocked(i) ? '' : '🔒 ');
+    const o = new Option(`${mark}File ${l.file}${l.section} — ${l.title}`, i);
+    o.disabled = !isUnlocked(i);
+    sel.add(o);
+  });
+  sel.value = keep;
+}
+function render() {
+  const l = M[cur];
+  document.getElementById('grammar').textContent = '📖 ' + l.grammar;
+  showPage();
+  // audio
+  const box = document.getElementById('listen');
+  if (!l.audio.length) { box.innerHTML = '<p class="grammar">На этих страницах аудио-меток не найдено.</p>'; }
+  else box.innerHTML = l.audio.map(a =>
+    `<div class="audio-cue"><span class="t">${a.cue}</span>
+       <audio controls preload="none" src="${API}/audio/${a.mp3}"></audio>
+       <span class="grammar">стр.${a.book_page}</span></div>`).join('');
+  // videos under audio
+  if (l.video && l.video.length) box.innerHTML += '<div style="margin-top:14px;font-size:13px;color:#8a93a6">🎬 Видео</div>' +
+    l.video.map(v => `<div style="margin-top:8px"><div class="grammar" style="margin-bottom:4px">${v.label}</div>
+      <video id="vid_${v.id}" controls preload="none" style="width:100%;border-radius:8px"
+        src="${API}/video/${v.id}"></video></div>`).join('');
+  document.getElementById('msgs').innerHTML = '';
+  document.getElementById('exlist').innerHTML = '';
+  testMode = false; testResults = {};
+  renderWorkbook();
+  tab('coach');
+  loadCoach();
+}
+function showPage() {
+  const l = M[cur];
+  pg = Math.max(0, Math.min(pg, l.page_images.length - 1));
+  document.getElementById('pageimg').src = API + '/page/' + baseName(l.page_images[pg]);
+  document.getElementById('pagelabel').textContent = `стр. ${l.book_pages[pg]} (${pg+1}/${l.page_images.length})`;
+}
+function page(d) { pg += d; showPage(); }
+function tab(t) {
+  document.querySelectorAll('.tabs div').forEach(d => d.classList.toggle('active', d.dataset.tab===t));
+  ['plan','coach','listen','tutor','exercise','speak','workbook','vocab','progress'].forEach(x =>
+    document.getElementById(x).style.display = x===t ? 'block':'none');
+}
+// ---- Workbook viewer ----
+let WB = [], wbpg = 0, wbKey = false;
+function renderWorkbook() {
+  WB = (M[cur] && M[cur].workbook) || []; wbpg = 0; wbKey = false;
+  showWB();
+}
+function showWB(jump) {
+  const box = document.getElementById('workbook');
+  if (!WB.length) { box.innerHTML = '<p class="grammar">Для этого урока страниц Workbook нет.</p>'; return; }
+  if (jump != null) { const i = WB.findIndex(w=>w.wb_page===jump); if (i>=0) wbpg = i; }
+  wbpg = Math.max(0, Math.min(wbpg, WB.length-1));
+  const w = WB[wbpg];
+  box.innerHTML = `
+    <div class="wbbar">
+      <button onclick="wbNav(-1)">◀</button>
+      <span class="grammar">Workbook стр. ${w.printed??w.wb_page} (${wbpg+1}/${WB.length})</span>
+      <button onclick="wbNav(1)">▶</button>
+      <button onclick="openKey()">🔑 Буклет ответов</button>
+    </div>
+    <div class="wbimg"><img src="${API}/wb/${baseName(w.image)}" alt="workbook"></div>
+    <div style="margin-top:12px">
+      <div style="font-size:13px;color:#8a93a6;margin-bottom:6px">✍️ Впишите ответы к заданию (нумерация как в книге):</div>
+      <div id="wbinputs">${[1,2,3,4,5,6,7,8].map(n=>
+        `<div class="row" style="margin-bottom:6px"><span class="t" style="min-width:24px">${n}</span>
+           <input id="wbi${n}" placeholder="ваш ответ…" style="flex:1;background:#222732;border:1px solid #333a48;border-radius:8px;padding:7px;color:#e7e9ee"></div>`).join('')}</div>
+      <button onclick="wbCheck()" style="margin-top:8px">🔑 Проверить по реальному ключу</button>
+      <div id="wbkey" style="margin-top:10px"></div>
+    </div>`;
+}
+async function wbCheck() {
+  const w = WB[wbpg];
+  const box = document.getElementById('wbkey');
+  box.innerHTML = '<span class="grammar">Сверяю с ключом…</span>';
+  const r = await (await fetch(API + '/api/wb_answers', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({wb_page: w.printed ?? w.wb_page})})).json();
+  const norm = s => (s||'').toLowerCase().replace(/[^a-zа-я0-9']/gi,' ').replace(/\s+/g,' ').trim();
+  const groups = r.groups || [];
+  // auto-mark the 8 fields against the first exercise's numbered answers
+  if (groups[0]) groups[0].answers.forEach((a,idx) => {
+    const inp = document.getElementById('wbi'+(idx+1)); if (!inp) return;
+    inp.style.borderColor = inp.value ? (norm(inp.value)===norm(a)?'#7fe0a0':'#ff9a8a') : '#333a48';
+  });
+  if (!groups.length) {
+    box.innerHTML = '<div class="grammar">Ключ для этой страницы не распознан.</div>'; return;
+  }
+  box.innerHTML = '<div style="font-size:13px;color:#8a93a6;margin-bottom:6px">📋 Реальные ответы из ключа (как в книге):</div>' +
+    groups.map(g => `<div style="margin-bottom:10px"><div style="font-size:12px;color:#9fd3ff;margin-bottom:4px">${g.exercise}</div>
+       <ol style="margin:0;padding-left:22px;font-size:13px;line-height:1.6">${g.answers.map(a=>`<li>${a.replace(/</g,'&lt;')}</li>`).join('')}</ol></div>`).join('');
+}
+function wbNav(d){ wbpg+=d; showWB(); }
+let KEYP = 1;
+async function openKey() {
+  const w = WB[wbpg];
+  const r = await (await fetch(API + '/api/wb_answers', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({wb_page: w.printed ?? w.wb_page})})).json();
+  KEYP = r.key_scan_page || 1;
+  showKey();
+}
+function showKey() {
+  KEYP = Math.max(1, Math.min(KEYP, 26));
+  document.getElementById('workbook').innerHTML = `
+    <div class="wbbar">
+      <button onclick="showWB()">← К заданию</button>
+      <button onclick="KEYP--;showKey()">◀</button>
+      <span class="grammar">Буклет ответов — стр. ${KEYP}/26</span>
+      <button onclick="KEYP++;showKey()">▶</button></div>
+    <div class="wbimg"><img src="${API}/wbans/page_${String(KEYP).padStart(3,'0')}.jpeg" alt="answer key"></div>
+    <div class="grammar" style="margin-top:8px">Листай до своего задания — здесь все ответы как в книге.</div>`;
+}
+// ---- Speaking ----
+let SP = [], si = 0, mediaRec = null, chunks = [];
+async function loadSpeak() {
+  const box = document.getElementById('speak');
+  if (!M[cur]) { box.textContent='Выберите урок.'; return; }
+  box.innerHTML = '<p class="grammar">Готовлю фразы для произношения…</p>';
+  try {
+    const r = await (await fetch(API + '/api/speak_tasks', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({lesson: M[cur].title + ' ' + M[cur].grammar})})).json();
+    SP = r.sentences || []; si = 0;
+    if (!SP.length) { box.innerHTML = 'Не удалось получить фразы.'; return; }
+    showSpeak();
+  } catch(e){ box.innerHTML = 'Ошибка: '+e; }
+}
+function showSpeak() {
+  const box = document.getElementById('speak');
+  box.innerHTML = `<div class="vcount">Фраза ${si+1} / ${SP.length}</div>
+    <div class="say" id="sayline">${SP[si]}</div>
+    <button class="rec" id="recbtn" onclick="toggleRec()">🎤 Записать</button>
+    <div class="acc" id="acc"></div>
+    <div style="text-align:center"><button class="nextbtn" onclick="si=(si+1)%SP.length;showSpeak()">Следующая фраза →</button></div>
+    <p class="grammar" style="margin-top:10px">Нажмите «Записать», прочитайте фразу вслух, затем «Стоп». Оценим, какие слова распознались.</p>`;
+}
+async function toggleRec() {
+  const btn = document.getElementById('recbtn');
+  if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); return; }
+  const acc = document.getElementById('acc');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    acc.innerHTML = '🎤 Микрофон недоступен на этом адресе. Откройте приложение по '
+      + '<b>https://…</b> (публичная ссылка) или <b>http://localhost:8000</b> — '
+      + 'браузер разрешает микрофон только в защищённом контексте.';
+    return;
+  }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ acc.textContent = 'Нет доступа к микрофону (проверьте разрешение в браузере): '+e; return; }
+  chunks = []; mediaRec = new MediaRecorder(stream);
+  mediaRec.ondataavailable = e => chunks.push(e.data);
+  mediaRec.onstop = async () => {
+    stream.getTracks().forEach(t=>t.stop());
+    btn.classList.remove('on'); btn.textContent = '🎤 Записать';
+    document.getElementById('acc').textContent = '…распознаю речь (Whisper)';
+    const blob = new Blob(chunks, {type:'audio/webm'});
+    const r = await (await fetch(API + '/api/speak', {method:'POST',
+      headers:{'X-Target': encodeURIComponent(SP[si]), 'X-Lesson': encodeURIComponent(M[cur].title||'')},
+      body: blob})).json();
+    if (r.error) { document.getElementById('acc').textContent = r.error; return; }
+    document.getElementById('sayline').innerHTML = r.words.map(w=>`<span class="${w.ok?'ok':'bad'}">${w.w}</span>`).join(' ');
+    document.getElementById('acc').innerHTML = `Точность: <b>${r.accuracy}%</b> &nbsp; <span class="grammar">вы сказали: «${r.transcript}»</span>`;
+  };
+  mediaRec.start(); btn.classList.add('on'); btn.textContent = '⏹ Стоп';
+}
+// ---- Vocabulary flashcards ----
+let VOC = [], vi = 0, flipped = false;
+async function loadVocab() {
+  const box = document.getElementById('vocab');
+  if (!M[cur]) { box.textContent='Выберите урок.'; return; }
+  box.innerHTML = '<p class="grammar">Загружаю слова…</p>';
+  const r = await (await fetch(API + '/api/vocab', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({file: M[cur].file})})).json();
+  VOC = r.words || []; vi = 0; flipped = false;
+  if (!VOC.length) { box.innerHTML = '<p class="grammar">Для этого File карты слов нет (есть для File 2–9).</p>'; return; }
+  showCard();
+}
+async function showCard() {
+  const box = document.getElementById('vocab');
+  vi = (vi + VOC.length) % VOC.length;
+  const c = VOC[vi];
+  let back = '';
+  if (flipped) {
+    box.innerHTML = `<div class="vcount">${vi+1} / ${VOC.length}</div>
+      <div class="card"><div class="theme">${c.theme||''}</div><div class="w">${c.word}</div>
+        <div class="tr">…</div></div>`;
+    const d = await (await fetch(API + '/api/define', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({word: c.word})})).json();
+    back = `<div class="tr">${d.translation||''}</div><div class="ex">${d.example||''}</div>`;
+  }
+  box.innerHTML = `<div class="vcount">${vi+1} / ${VOC.length}</div>
+    <div class="card" onclick="flip()"><div class="theme">${c.theme||''}</div>
+      <div class="w">${c.word}</div>${back || '<div class="tr" style="color:#6f7a90">нажми, чтобы перевести</div>'}</div>
+    <div class="vbtns">
+      <button onclick="markWord('learning')">🔁 Учить</button>
+      <button onclick="markWord('known')">✅ Знаю</button>
+    </div>`;
+}
+function flip(){ flipped = !flipped; showCard(); }
+async function markWord(status){
+  await fetch(API + '/api/vocab_mark', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({word: VOC[vi].word, status})});
+  flipped = false; vi++; showCard();
+}
+// ---- Методика: план / тест уровня / пробелы ----
+function goToLesson(id) {
+  const i = M.findIndex(x => x.id === id);
+  if (i < 0) return;
+  cur = i; document.getElementById('lesson').value = i; render();
+}
+let planMode = null;  // 'placement' | 'plan' — guards against tab-switch reset
+function loadPlanOnce() {
+  if (planMode === 'placement') return;       // не стирать начатый тест
+  if (planMode === 'plan') return;            // уже показан план
+  loadPlan();
+}
+async function loadPlan() {
+  const box = document.getElementById('plan');
+  box.innerHTML = '<p class="grammar">Загружаю план…</p>';
+  const d = await (await fetch(API + '/api/methodology', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'})).json();
+  const tested = Object.keys(d.skill_profile||{}).length > 0;
+  if (!tested) {
+    box.innerHTML = `<div class="coach-greet">🧭 Построим твой план обучения</div>
+      <p style="font-size:13px;color:#c7cdda;line-height:1.5">Сначала короткий <b>тест уровня</b> (по одному вопросу на тему).
+      Затем агент построит персональный маршрут: слабые темы — вперёд, освоённые — пропустим.
+      По ходу учёбы план будет подстраиваться под твои пробелы.</p>
+      <button onclick="startPlacement()" style="margin-top:12px">🧪 Пройти тест уровня</button>`;
+    planMode = 'plan';
+    return;
+  }
+  renderPlan(d);
+}
+function renderPlan(d) {
+  planMode = 'plan';
+  const box = document.getElementById('plan');
+  const ic = s => s==='done'?'✅':(s==='locked'?'🔒':'▶');
+  const rows = (d.roadmap||[]).map(r =>
+    `<div class="rm ${r.status} ${r.mastery&&r.mastery<60?'weak':''}">
+       <span class="ic">${ic(r.status)}</span>
+       <div class="mid"><div class="ti">${r.title}</div><div class="wy">${r.why}${r.destination_b2?' · Destination B2: '+r.destination_b2:''}</div></div>
+       <button onclick="goToLesson('${r.lesson}')">Заниматься</button></div>`).join('');
+  const gaps = (d.gaps&&d.gaps.gaps||[]).map(g=>
+    `<div class="rm weak"><div class="mid"><div class="ti">${g.title} — ${g.mastery}%</div>
+       <div class="wy">${g.action}</div></div>
+       ${g.dest_page?`<button onclick="openDest(${g.dest_page},'${g.title.replace(/'/g,'')}')">📕 Destination U${g.dest_unit}</button>`:''}</div>`).join('');
+  box.innerHTML =
+    `<div style="margin-bottom:12px">Твой уровень: <span class="level">${d.level||'—'}</span>
+       <button onclick="startPlacement()" class="nextbtn" style="margin-left:10px">пройти тест заново</button></div>
+     <div style="font-size:13px;color:#8a93a6;margin-bottom:6px">Маршрут обучения (слабые темы — первыми):</div>${rows}
+     ${gaps?`<div style="font-size:13px;color:#8a93a6;margin:14px 0 6px">🔍 Анализ пробелов — добивка реальными заданиями Destination B2:</div>${gaps}`:''}
+     <div id="destview" style="margin-top:12px"></div>`;
+}
+let DESTP = 0;
+function openDest(page, title) {
+  DESTP = page;
+  showDest(title || '');
+}
+function showDest(title) {
+  const v = document.getElementById('destview');
+  if (!v) return;
+  v.innerHTML = `<div class="wbbar"><button onclick="DESTP--;showDest()">◀</button>
+      <span class="grammar">Destination B2 — стр. ${DESTP} ${title?'· '+title:''}</span>
+      <button onclick="DESTP++;showDest()">▶</button></div>
+    <div class="wbimg"><img src="${API}/dest/${DESTP}" alt="destination"></div>`;
+  v.scrollIntoView({block:'start'});
+}
+let PQ = [], pans = {};
+async function startPlacement() {
+  planMode = 'placement';
+  const box = document.getElementById('plan');
+  box.innerHTML = '<p class="grammar">🧪 Загружаю тест уровня…</p>';
+  const r = await (await fetch(API + '/api/placement', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'})).json();
+  PQ = r.questions || []; pans = {};
+  if (!PQ.length) { box.innerHTML = 'Не удалось сгенерировать тест. Попробуйте ещё раз.'; return; }
+  box.innerHTML = `<div class="coach-greet">🧪 Тест уровня — ${PQ.length} вопросов</div>` +
+    PQ.map((q,i)=>`<div class="pq"><div style="font-size:12px;color:#6f7a90">${q.topic_title||''}</div>
+      <div style="margin:6px 0">${(q.prompt||'').replace(/</g,'&lt;')}</div>
+      <div class="opts" id="pq${i}">${(q.options||[]).map(o=>
+        `<button onclick="pickP(${i},this)">${o}</button>`).join('')}</div></div>`).join('') +
+    `<button onclick="submitPlacement()" style="margin-top:6px">Завершить тест →</button>`;
+}
+function pickP(i, btn){ pans[i]=btn.textContent;
+  [...document.getElementById('pq'+i).children].forEach(b=>b.classList.toggle('sel', b===btn)); }
+async function submitPlacement() {
+  const box = document.getElementById('plan');
+  const results = PQ.map((q,i)=>({topic_id:q.topic_id, correct: pans[i]===q.answer}));
+  box.innerHTML = '<p class="grammar">Считаю уровень и строю маршрут…</p>';
+  const d = await (await fetch(API + '/api/placement_submit', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({results})})).json();
+  await refreshCompleted(); buildOptions();
+  renderPlan({level:d.level, skill_profile:d.skill_profile, roadmap:d.roadmap, gaps:{gaps:[]}});
+}
+// ---- Progress ----
+async function loadProgress() {
+  const box = document.getElementById('progress');
+  box.innerHTML = '<p class="grammar">Загружаю прогресс…</p>';
+  try {
+    const p = await (await fetch(API + '/api/progress')).json();
+    renderProgress(p);
+  } catch(e){ box.innerHTML = 'Ошибка: '+e; }
+}
+function renderProgress(p) {
+  const bar = x => `<div class="bar"><i style="width:${x}%"></i></div>`;
+  const lessons = (p.lessons||[]).map(l =>
+    `<div class="prow"><div class="lab"><span>${l.label||l.id}</span><span>${l.correct}/${l.total} · ${l.mastery}%</span></div>${bar(l.mastery)}</div>`).join('') || '<p class="grammar">Пока нет попыток — порешайте упражнения.</p>';
+  const weak = (p.weak||[]).filter(w=>w.mastery<100).map(w=>`<li>${w.topic} — ${w.mastery}%</li>`).join('');
+  const errs = (p.recent_errors||[]).map(e=>
+    `<div class="err"><b>${e.grammar||e.lesson||''}</b><br>${(e.prompt||'').slice(0,70)}<br>вы: ${e.given} · верно: ${e.expected}</div>`).join('');
+  document.getElementById('progress').innerHTML =
+    `<h3 style="margin:4px 0 12px;font-size:14px">📊 Всего попыток: ${p.total_attempts||0}</h3>
+     ${p.vocab ? `<div class="vcount" style="text-align:left;margin-bottom:10px">🗂 Слова: ✅ знаю ${p.vocab.known_count} · 🔁 учу ${p.vocab.learning_count}</div>`:''}
+     ${(p.weak||[]).some(w=>w.mastery<70) ? '<button onclick="genReview()" style="margin-bottom:12px">🔁 Повторить слабые темы</button>' : ''}
+     <div style="font-size:13px;color:#8a93a6;margin-bottom:6px">Освоение по урокам</div>${lessons}
+     ${weak?`<div style="font-size:13px;color:#8a93a6;margin:14px 0 6px">Слабые темы</div><ul style="margin:0;padding-left:18px;font-size:13px">${weak}</ul>`:''}
+     ${errs?`<div style="font-size:13px;color:#8a93a6;margin:14px 0 6px">Недавние ошибки</div>${errs}`:''}`;
+}
+async function loadCoach() {
+  const box = document.getElementById('coach');
+  if (!M[cur]) { box.textContent = ''; return; }
+  box.innerHTML = '<p class="grammar">🎓 Ведущий готовит урок… (первый раз — до минуты, потом мгновенно)</p>';
+  try {
+    const resp = await fetch(API + '/api/coach', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({lesson: M[cur]})});
+    const txt = await resp.text();
+    let p;
+    try { p = JSON.parse(txt); }
+    catch(_) { throw new Error('сервер думает дольше обычного'); }
+    box.innerHTML =
+      `<div class="coach-greet">${p.greeting||''}</div>
+       <div class="coach-goal">🎯 ${p.goal||''}</div>` +
+      (p.steps||[]).map((s,i) => `
+        <div class="step"><div class="ic">${s.icon}</div><div class="body">
+          <div class="st">${i+1}. ${s.title}</div>
+          <div class="sy">${(s.say||'').replace(/</g,'&lt;')}</div>
+          <div class="go">${actionBtn(s.action)}</div>
+        </div></div>`).join('');
+  } catch(e) {
+    box.innerHTML = `<p class="grammar">Ведущий ещё думает (${e.message||e}). Это бывает при первом запуске урока.</p>
+      <button onclick="loadCoach()">🔄 Попробовать снова</button>`;
+  }
+}
+function actionBtn(a) {
+  if (!a) return '';
+  if (a.type==='page')  return `<button onclick="goPage(${a.page})">👀 Открыть стр. ${a.page}</button>`;
+  if (a.type==='audio') return `<button onclick="goAudio('${a.mp3}')">🎧 Слушать ${a.cue}</button>`;
+  if (a.type==='tutor') return `<button onclick="tab('tutor')">🧑‍🏫 Спросить Tutor</button>`;
+  if (a.type==='exercise') return `<button onclick="tab('exercise');genExercises()">✏️ К упражнениям</button>`;
+  if (a.type==='workbook') return `<button onclick="tab('workbook');showWB(${a.wb_page})">📓 Открыть Workbook стр. ${a.wb_page}</button>`;
+  if (a.type==='review') return `<button onclick="genReview()">🔁 Начать повторение</button>`;
+  if (a.type==='video') return `<button onclick="goVideo('${a.id}')">🎬 Смотреть видео</button>`;
+  if (a.type==='speak') return `<button onclick="tab('speak');loadSpeak()">🎤 К произношению</button>`;
+  if (a.type==='test') return `<button onclick="genTest()">🎯 Пройти тест урока</button>`;
+  return '';
+}
+function goPage(bookPage) {
+  const idx = M[cur].book_pages.indexOf(bookPage);
+  if (idx>=0) { pg = idx; showPage(); }
+}
+function goAudio(mp3) {
+  tab('listen');
+  const el = [...document.querySelectorAll('#listen audio')].find(a => a.src.endsWith(mp3));
+  if (el) { el.scrollIntoView({block:'center'}); el.play(); }
+}
+function goVideo(id) {
+  tab('listen');
+  const el = document.getElementById('vid_'+id);
+  if (el) { el.scrollIntoView({block:'center'}); el.play(); }
+}
+let EX = [];
+async function genExercises(fresh) {
+  if (!M[cur]) { document.getElementById('exlist').textContent = 'Сначала выберите урок.'; return; }
+  const btn = document.getElementById('genbtn'), box = document.getElementById('exlist');
+  testMode = false;
+  btn.disabled = true; btn.textContent = fresh ? '…генерирую новые (до минуты)' : '…загружаю упражнения';
+  try {
+    const r = await (await fetch(API + '/api/exercise', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({lesson: M[cur].title + ' ' + M[cur].grammar, n:15, fresh: !!fresh})})).json();
+    renderEx(r.exercises || []);
+  } catch(e) { box.innerHTML = 'Ошибка: '+e; }
+  btn.disabled = false; btn.textContent = '🎲 Сгенерировать ещё';
+}
+function renderEx(list, header) {
+  EX = list || [];
+  const box = document.getElementById('exlist');
+  if (!EX.length) { box.innerHTML = '<p class="grammar">Нет заданий.</p>'; return; }
+  box.innerHTML = (header ? `<div class="coach-goal">${header}</div>` : '') + EX.map((e,i) => `
+    <div class="ex" id="ex${i}">
+      <div class="type">${e.type}</div>
+      ${e.task ? `<div class="task">📝 ${e.task}</div>` : ''}
+      <div class="p">${(e.prompt||'').replace(/</g,'&lt;')}</div>
+      ${e.options ? '<div class="opts">'+e.options.map(o=>
+          `<button onclick="pick(${i},this.textContent)">${o}</button>`).join('')+'</div>' : ''}
+      <div class="row"><input id="ans${i}" placeholder="впишите ответ…"
+          onkeydown="if(event.key==='Enter')check(${i})">
+        <button onclick="check(${i})">Проверить</button></div>
+      <div class="fb" id="fb${i}"></div>
+      <button class="reveal" onclick="document.getElementById('fb${i}').textContent='Ответ: '+EX[${i}].answer">Показать ответ</button>
+      <div class="hint">💡 ${e.hint||''}</div>
+    </div>`).join('');
+}
+async function genReview() {
+  tab('exercise');
+  const box = document.getElementById('exlist');
+  box.innerHTML = '<p class="grammar">🔁 Готовлю повторение по слабым темам…</p>';
+  try {
+    const r = await (await fetch(API + '/api/review', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({n:5})})).json();
+    if (!r.topic) { box.innerHTML = '<p class="grammar">Пока нет слабых тем — порешайте упражнения.</p>'; return; }
+    renderEx(r.exercises, `🔁 Повторение темы: <b>${r.topic}</b>`);
+  } catch(e){ box.innerHTML = 'Ошибка: '+e; }
+}
+// ---- Lesson test (gate to next lesson) ----
+let testMode = false, testResults = {};
+async function genTest() {
+  tab('exercise');
+  const box = document.getElementById('exlist');
+  box.innerHTML = '<p class="grammar">🎯 Готовлю тест урока…</p>';
+  try {
+    const r = await (await fetch(API + '/api/lesson_test', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({lesson: M[cur].title + ' ' + M[cur].grammar, n:5})})).json();
+    testMode = true; testResults = {};
+    renderEx(r.exercises, `🎯 <b>Тест урока «${M[cur].title}»</b> — ответьте на все вопросы. Порог: 70%.`);
+  } catch(e){ box.innerHTML = 'Ошибка: '+e; }
+}
+async function submitTest() {
+  const correct = Object.values(testResults).filter(Boolean).length;
+  const total = EX.length;
+  const r = await (await fetch(API + '/api/complete_test', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({lesson_id: M[cur].id, correct, total})})).json();
+  testMode = false;
+  await refreshCompleted(); buildOptions();
+  const box = document.getElementById('exlist');
+  const banner = r.passed
+    ? `<div class="coach-goal" style="border-color:#7fe0a0;color:#7fe0a0">✅ Тест пройден: ${r.score}% (нужно ${r.threshold}%). Следующий урок открыт!</div>`
+    : `<div class="coach-goal" style="border-color:#ff9a8a;color:#ff9a8a">❌ ${r.score}% — нужно ${r.threshold}%. Повтори материал и попробуй снова.<br><button onclick="genTest()" style="margin-top:8px">🎯 Пройти ещё раз</button></div>`;
+  box.insertAdjacentHTML('afterbegin', banner);
+  box.scrollIntoView({block:'start'});
+}
+function pick(i, v) { document.getElementById('ans'+i).value = v; }
+async function check(i) {
+  const ans = document.getElementById('ans'+i).value.trim();
+  const fb = document.getElementById('fb'+i); fb.textContent = '…';
+  const L = M[cur] || {};
+  const r = await (await fetch(API + '/api/grade', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({exercise: EX[i], answer: ans,
+      lesson_id: L.id, lesson_title: L.title, grammar: L.grammar})})).json();
+  fb.className = 'fb ' + (r.correct ? 'ok':'no');
+  fb.textContent = (r.correct ? '✅ ' : '❌ ') + (r.feedback || '');
+  if (testMode) {
+    testResults[i] = r.correct;
+    if (Object.keys(testResults).length === EX.length) submitTest();
+  }
+}
+async function ask() {
+  if (!M[cur]) return;
+  const inp = document.getElementById('q'), q = inp.value.trim(); if (!q) return;
+  inp.value = '';
+  const msgs = document.getElementById('msgs');
+  msgs.insertAdjacentHTML('beforeend', `<div class="msg user">${q}</div>`);
+  const wait = document.createElement('div'); wait.className='msg bot'; wait.textContent='…думаю';
+  msgs.appendChild(wait); msgs.scrollTop = msgs.scrollHeight;
+  try {
+    const r = await (await fetch(API + '/api/tutor', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({question: q + ' (lesson: '+M[cur].title+')'})})).json();
+    wait.innerHTML = r.answer.replace(/</g,'&lt;') +
+      `<div class="src">${(r.sources||[]).join('<br>')}</div>`;
+  } catch(e) { wait.textContent = 'Ошибка: ' + e; }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+load();
+</script>
+</body>
+</html>
